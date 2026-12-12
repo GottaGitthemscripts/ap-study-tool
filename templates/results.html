@@ -1,87 +1,84 @@
-<!-- Tell the browser this is a modern HTML5 document -->
-<!DOCTYPE html>
-<!-- Start the page and say its language is English -->
-<html lang="en">
-<!-- The head holds information about the page that isn't shown directly -->
-<head>
-    <!-- Use a standard character set so symbols display correctly -->
-    <meta charset="UTF-8">
-    <!-- Make the page scale properly on phones -->
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- The text shown on the browser tab -->
-    <title>{{ exam }} Results</title>
-</head>
-<!-- The body holds everything visible on the page -->
-<body>
-    <!-- The page heading -->
+{# Use the shared page frame from base.html #}
+{% extends "base.html" %}
+{# Fill the title block with this page's tab title #}
+{% block title %}{{ exam }} Results{% endblock %}
+{# Everything inside this block goes into the content area of base.html #}
+{% block content %}
+    {# The page heading #}
     <h1>{{ exam }} Results</h1>
-    <!-- The big score line, like "4 / 5 (80%)" -->
+    {# The big score line, like "4 / 5 (80%)" #}
     <h2>Score: {{ grade.score }} / {{ grade.total }} ({{ grade.percent }}%)</h2>
 
-    <!-- A heading for the topic breakdown section -->
-    <h3>How you did by topic</h3>
-    <!-- A list with one line per topic (weakest topics come first) -->
-    <ul>
-        <!-- Jinja loop: repeat the list item below for every topic -->
-        {% for t in grade.topics %}
-            <!-- One topic line showing the topic name and how many they got right -->
-            <li><strong>{{ t.topic }}</strong>: {{ t.correct }} / {{ t.total }} correct</li>
-        <!-- End of the topic loop -->
-        {% endfor %}
-    <!-- End of the list -->
-    </ul>
+    {# A card for the topic breakdown #}
+    <div class="card">
+        {# A heading for the topic breakdown section #}
+        <h3>How you did by topic</h3>
+        {# A list with one line per topic (weakest topics come first) #}
+        <ul>
+            {# Repeat the list item below for every topic #}
+            {% for t in grade.topics %}
+                {# One topic line showing the topic name and how many they got right #}
+                <li><strong>{{ t.topic }}</strong>: {{ t.correct }} / {{ t.total }} correct</li>
+            {# End of the topic loop #}
+            {% endfor %}
+        {# End of the list #}
+        </ul>
+    {# End of the card #}
+    </div>
 
-    <!-- Jinja check: only show the advice section if the AI feedback exists -->
-    {% if feedback %}
-        <!-- A heading for the study plan -->
+    {# A card for the study plan #}
+    <div class="card">
+        {# A heading for the study plan #}
         <h3>What to work on</h3>
-        <!-- Show the AI's advice; pre-wrap keeps its line breaks so bullet points stay on separate lines -->
-        <p style="white-space: pre-wrap;">{{ feedback }}</p>
-    <!-- Otherwise, if there were missed questions but no AI advice (the AI failed)... -->
-    {% elif grade.missed %}
-        <!-- ...show a simple fallback message instead -->
-        <p>Review the topics listed above that you didn't get fully correct.</p>
-    <!-- Otherwise they got a perfect score -->
-    {% else %}
-        <!-- Celebrate! -->
-        <p>Perfect score! Nothing to work on here.</p>
-    <!-- End of the if check -->
-    {% endif %}
+        {# Only show the AI advice if it exists #}
+        {% if feedback %}
+            {# Show the AI's advice; pre-wrap keeps its line breaks so bullet points stay on separate lines #}
+            <p style="white-space: pre-wrap;">{{ feedback }}</p>
+        {# Otherwise, if there were missed questions but no AI advice (the AI failed)... #}
+        {% elif grade.missed %}
+            {# ...show a simple fallback message instead #}
+            <p>Review the topics listed above that you didn't get fully correct.</p>
+        {# Otherwise they got a perfect score #}
+        {% else %}
+            {# Celebrate! #}
+            <p>Perfect score! Nothing to work on here.</p>
+        {# End of the if check #}
+        {% endif %}
+    {# End of the card #}
+    </div>
 
-    <!-- A heading for the question-by-question review -->
+    {# A heading for the question-by-question review #}
     <h3>Question review</h3>
-    <!-- Jinja loop: repeat everything below once per question result -->
+    {# Repeat everything below once per question result #}
     {% for r in grade.results %}
-        <!-- A box (fieldset) that groups one question's review -->
-        <fieldset style="margin-bottom: 1.5em;">
-            <!-- The question number and topic label -->
-            <legend><strong>Question {{ r.number }}</strong> ({{ r.topic }})</legend>
-            <!-- The question text -->
+        {# A card colored green or red depending on whether the answer was right #}
+        <div class="card {% if r.is_correct %}correct{% else %}wrong{% endif %}">
+            {# The question number and topic label #}
+            <strong>Question {{ r.number }}</strong> ({{ r.topic }})
+            {# The question text #}
             <p>{{ r.question }}</p>
-            <!-- Jinja check: did the student skip this question? ("is none" tests for no answer) -->
+            {# Did the student skip this question? ("is none" tests for no answer) #}
             {% if r.picked is none %}
-                <!-- Tell them they didn't answer -->
+                {# Tell them they didn't answer #}
                 <p>Your answer: <em>No answer</em></p>
-            <!-- Otherwise they picked something -->
+            {# Otherwise they picked something #}
             {% else %}
-                <!-- Show the text of the choice they picked, with a check mark or X depending on whether it was right -->
+                {# Show the text of the choice they picked, with a check mark or X depending on whether it was right #}
                 <p>Your answer: {{ r.choices[r.picked] }} {% if r.is_correct %}✅{% else %}❌{% endif %}</p>
-            <!-- End of the skipped check -->
+            {# End of the skipped check #}
             {% endif %}
-            <!-- If they got it wrong, also show the correct answer -->
+            {# If they got it wrong, also show the correct answer #}
             {% if not r.is_correct %}
-                <!-- Show the text of the correct choice -->
+                {# Show the text of the correct choice #}
                 <p>Correct answer: <strong>{{ r.choices[r.correct_index] }}</strong></p>
-            <!-- End of the wrong-answer check -->
+            {# End of the wrong-answer check #}
             {% endif %}
-        <!-- End of the box for this question -->
-        </fieldset>
-    <!-- End of the loop over question results -->
+        {# End of the card for this question #}
+        </div>
+    {# End of the loop over question results #}
     {% endfor %}
 
-    <!-- A link back to the home page to make a new quiz -->
+    {# A link back to the home page to make a new quiz #}
     <p><a href="/">Make a new quiz</a></p>
-<!-- End of the body -->
-</body>
-<!-- End of the page -->
-</html>
+{# End of the content block #}
+{% endblock %}

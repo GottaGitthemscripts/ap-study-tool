@@ -1,0 +1,14 @@
+{# Use the shared page frame from base.html #}
+{% extends "base.html" %}
+{# Fill the title block with this page's tab title #}
+{% block title %}Quiz not found{% endblock %}
+{# Everything inside this block goes into the content area of base.html #}
+{% block content %}
+    {# The page heading #}
+    <h1>Quiz not found</h1>
+    {# Explain the likely reason, since quizzes are only kept in memory #}
+    <p>This quiz doesn't exist anymore. Quizzes are only kept while the server is running, so a restart clears them.</p>
+    {# A link back to the home page #}
+    <p><a href="/">Make a new quiz</a></p>
+{# End of the content block #}
+{% endblock %}

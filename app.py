@@ -7,13 +7,17 @@ from ai import generate_quiz, generate_feedback, QuizError
 # Import the grading function from grading.py
 from grading import grade_quiz
 
-# Create the app object; __name__ tells Flask where to find templates for this project
+# Create the app object; __name__ tells Flask where to find templates and static files for this project
 app = Flask(__name__)
 
 # The list of AP exams that will appear in the dropdown (add more whenever you want)
 AP_EXAMS = ["AP US History", "AP Biology", "AP Psychology", "AP Chemistry"]
+# The fewest characters of notes we allow, because tiny notes make bad quizzes
+MIN_NOTES_CHARS = 200
 # The most characters of notes we allow, which keeps requests small and fast
 MAX_NOTES_CHARS = 8000
+# The most quizzes we keep in memory at once, so memory use can't grow forever
+MAX_SAVED_QUIZZES = 50
 
 # A dictionary that remembers every quiz, using the quiz ID as the key (it resets when the server restarts)
 QUIZZES = {}
@@ -50,6 +54,10 @@ def generate():
     if not notes:
         # Send the form back with an error message
         return render_form(error="Please paste some notes first.")
+    # Check that the notes are long enough to make a decent quiz
+    if len(notes) < MIN_NOTES_CHARS:
+        # Send the form back with an error telling the user the minimum
+        return render_form(error=f"Please paste at least {MIN_NOTES_CHARS} characters of notes so the quiz has enough to work with.")
     # Check that the notes aren't longer than our limit
     if len(notes) > MAX_NOTES_CHARS:
         # Send the form back with an error telling the user the limit
@@ -64,6 +72,10 @@ def generate():
         # Show the form again with the friendly error message
         return render_form(error=str(e))
 
+    # If we're already holding the maximum number of quizzes...
+    if len(QUIZZES) >= MAX_SAVED_QUIZZES:
+        # ...delete the oldest one (dictionaries remember insertion order, so the first key is the oldest)
+        QUIZZES.pop(next(iter(QUIZZES)))
     # Make a random unique ID for this quiz (uuid4().hex is a long random string of letters and numbers)
     quiz_id = uuid.uuid4().hex
     # Save the exam name and the full quiz (including correct answers) on the server under that ID
@@ -80,7 +92,7 @@ def show_quiz(quiz_id):
     entry = QUIZZES.get(quiz_id)
     # If we have no quiz with that ID (wrong link, or the server restarted)...
     if entry is None:
-        # ...show a "404 Not Found" error page
+        # ...show the "404 Not Found" page
         abort(404)
     # Show quiz.html, passing the quiz ID, exam name, and the list of questions
     return render_template("quiz.html", quiz_id=quiz_id, exam=entry["exam"], questions=entry["quiz"].questions)
@@ -94,7 +106,7 @@ def submit(quiz_id):
     entry = QUIZZES.get(quiz_id)
     # If the quiz doesn't exist...
     if entry is None:
-        # ...show a "404 Not Found" error page
+        # ...show the "404 Not Found" page
         abort(404)
     # Grade the quiz using the saved questions and the submitted form
     grade = grade_quiz(entry["quiz"].questions, request.form)
@@ -106,6 +118,14 @@ def submit(quiz_id):
         feedback = generate_feedback(entry["exam"], grade["missed"])
     # Show the results page with the grade details and the optional AI advice
     return render_template("results.html", exam=entry["exam"], grade=grade, feedback=feedback)
+
+
+# Run this function whenever any page raises a 404 error
+@app.errorhandler(404)
+# Define the function that builds our friendly 404 page
+def not_found(error):
+    # Show 404.html and send the 404 status code along with it
+    return render_template("404.html"), 404
 
 
 # Only start the server when this file is run directly (not when imported)

@@ -1,59 +1,67 @@
-<!-- Tell the browser this is a modern HTML5 document -->
-<!DOCTYPE html>
-<!-- Start the page and say its language is English -->
-<html lang="en">
-<!-- The head holds information about the page that isn't shown directly -->
-<head>
-    <!-- Use a standard character set so symbols display correctly -->
-    <meta charset="UTF-8">
-    <!-- Make the page scale properly on phones -->
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- The text shown on the browser tab -->
-    <title>AP Study Tool</title>
-</head>
-<!-- The body holds everything visible on the page -->
-<body>
-    <!-- The main page heading -->
-    <h1>AP Study Tool</h1>
-    <!-- A short line telling the user what to do -->
-    <p>Paste your notes and get a practice quiz!</p>
+{# Every child page starts by saying which base template it extends #}
+{% extends "base.html" %}
+{# Fill the title block with this page's tab title #}
+{% block title %}AP Study Tool{% endblock %}
+{# Everything inside this block goes into the content area of base.html #}
+{% block content %}
+    {# The main heading #}
+    <h1>Turn your notes into a practice quiz</h1>
+    {# A short line telling the user what to do #}
+    <p>Pick your exam, paste your notes, and get a quiz with a personalized study plan.</p>
 
-    <!-- Jinja (Flask's template language) check: only show the next line if an error message was passed in -->
+    {# Only show the error box if an error message was passed in #}
     {% if error %}
-        <!-- Show the error message in red text -->
-        <p style="color: red;">{{ error }}</p>
-    <!-- End of the if check -->
+        {# The error message, styled by the .error rule in style.css #}
+        <p class="error">{{ error }}</p>
+    {# End of the error check #}
     {% endif %}
 
-    <!-- The form; method="post" and action="/generate" send the data to our generate() function -->
-    <form method="post" action="/generate">
-        <!-- A label that describes the dropdown below it -->
-        <label for="exam">AP Exam:</label>
-        <!-- The dropdown menu; name="exam" is the key our Python code reads -->
+    {# The form; it sends the data to our generate() function; the id lets our JavaScript find it #}
+    <form id="quiz-form" method="post" action="/generate">
+        {# A label that describes the dropdown below it #}
+        <label for="exam">AP Exam</label>
+        {# The dropdown menu; name="exam" is the key our Python code reads #}
         <select name="exam" id="exam">
-            <!-- Jinja loop: repeat the option line once for every exam in our Python list -->
+            {# Repeat the option once for every exam in our Python list #}
             {% for e in exams %}
-                <!-- One dropdown choice; its value and visible text are both the exam name -->
+                {# One dropdown choice; its value and visible text are both the exam name #}
                 <option value="{{ e }}">{{ e }}</option>
-            <!-- End of the loop -->
+            {# End of the loop #}
             {% endfor %}
-        <!-- End of the dropdown -->
+        {# End of the dropdown #}
         </select>
-        <!-- A line break for spacing -->
+        {# A line break for spacing #}
         <br><br>
-        <!-- A label that describes the notes box -->
-        <label for="notes">Your notes:</label>
-        <!-- A line break for spacing -->
-        <br>
-        <!-- The big text box; maxlength stops the browser from accepting more than our limit -->
-        <textarea name="notes" id="notes" rows="12" cols="70" maxlength="{{ max_chars }}"></textarea>
-        <!-- A line break for spacing -->
+        {# A label that describes the notes box #}
+        <label for="notes">Your notes</label>
+        {# The big text box; maxlength stops the browser from accepting more than our limit #}
+        <textarea name="notes" id="notes" rows="12" maxlength="{{ max_chars }}"></textarea>
+        {# A line break for spacing #}
         <br><br>
-        <!-- The submit button that sends the form -->
-        <button type="submit">Generate Quiz</button>
-    <!-- End of the form -->
+        {# The submit button; the id lets our JavaScript find it #}
+        <button type="submit" id="submit-btn">Generate Quiz</button>
+        {# The loading message, hidden until the form is submitted #}
+        <p id="status" class="status" hidden>Generating your quiz. This can take up to 30 seconds...</p>
+    {# End of the form #}
     </form>
-<!-- End of the body -->
-</body>
-<!-- End of the page -->
-</html>
+
+    {# A script that runs in the browser to show the loading state #}
+    <script>
+        // Find the form on the page using its id
+        const form = document.getElementById("quiz-form");
+        // Find the submit button using its id
+        const button = document.getElementById("submit-btn");
+        // Find the loading message using its id
+        const status = document.getElementById("status");
+        // Run the function below whenever the form is submitted
+        form.addEventListener("submit", function () {
+            // Disable the button so it can't be clicked twice
+            button.disabled = true;
+            // Change the button text to show that work is happening
+            button.textContent = "Generating...";
+            // Reveal the loading message
+            status.hidden = false;
+        });
+    </script>
+{# End of the content block #}
+{% endblock %}

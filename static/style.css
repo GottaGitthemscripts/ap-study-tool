@@ -1,0 +1,99 @@
+/* Rules for the whole page body */
+body {
+    font-family: system-ui, sans-serif; /* Use the computer's normal clean font */
+    max-width: 760px; /* Stop the page from stretching too wide on big screens */
+    margin: 0 auto; /* Center the page horizontally */
+    padding: 1rem; /* Add breathing room around the edges */
+    line-height: 1.5; /* Space out lines of text so it's easier to read */
+    color: #222; /* Dark gray text, easier on the eyes than pure black */
+    background: #f7f7fb; /* Very light blue-gray page background */
+}
+
+/* The top bar with the site name */
+header {
+    padding: 0.5rem 0 1rem; /* Space above and below the site name */
+    border-bottom: 1px solid #ddd; /* A thin line separating the header from the page */
+    margin-bottom: 1.5rem; /* Space between the header and the content */
+}
+
+/* The site name link in the header */
+.brand {
+    font-size: 1.4rem; /* Make the site name larger */
+    font-weight: bold; /* Make it bold */
+    color: #3b4cca; /* A blue accent color */
+    text-decoration: none; /* Remove the underline from the link */
+}
+
+/* White boxes that hold each question or section */
+.card {
+    background: white; /* White background so cards stand out from the page */
+    border: 1px solid #ddd; /* Thin gray outline */
+    border-radius: 8px; /* Rounded corners */
+    padding: 1rem 1.25rem; /* Space inside the card */
+    margin-bottom: 1rem; /* Space between cards */
+}
+
+/* Big text box and dropdown on the home page */
+textarea, select {
+    width: 100%; /* Fill the whole width of the page */
+    padding: 0.6rem; /* Space inside the box */
+    border: 1px solid #bbb; /* Thin gray outline */
+    border-radius: 6px; /* Rounded corners */
+    font-size: 1rem; /* Normal readable text size */
+    box-sizing: border-box; /* Count padding inside the width so nothing overflows */
+}
+
+/* All buttons */
+button {
+    background: #3b4cca; /* Blue background */
+    color: white; /* White text */
+    border: none; /* Remove the default outline */
+    border-radius: 6px; /* Rounded corners */
+    padding: 0.7rem 1.4rem; /* Space inside the button */
+    font-size: 1rem; /* Normal readable text size */
+    cursor: pointer; /* Show a hand cursor when hovering */
+}
+
+/* A button that has been disabled (while generating) */
+button:disabled {
+    background: #9aa3e0; /* Lighter blue so it looks inactive */
+    cursor: wait; /* Show a waiting cursor */
+}
+
+/* Error messages */
+.error {
+    color: #b00020; /* Red text */
+    background: #fdecee; /* Light red background */
+    padding: 0.6rem 0.9rem; /* Space inside the box */
+    border-radius: 6px; /* Rounded corners */
+}
+
+/* The "Generating..." message */
+.status {
+    color: #555; /* Medium gray text */
+}
+
+/* Answer choice labels on the quiz page */
+.choice {
+    display: block; /* Put each choice on its own line */
+    padding: 0.3rem 0; /* Small space above and below each choice */
+}
+
+/* A correctly answered question on the results page */
+.correct {
+    border-left: 5px solid #2e9e4f; /* Thick green stripe on the left */
+}
+
+/* A wrong or skipped question on the results page */
+.wrong {
+    border-left: 5px solid #c62828; /* Thick red stripe on the left */
+}
+
+/* The footer with the AI disclaimer */
+footer {
+    margin-top: 2rem; /* Space above the footer */
+    padding-top: 1rem; /* Space between the line and the text */
+    border-top: 1px solid #ddd; /* A thin line separating the footer from the page */
+    font-size: 0.85rem; /* Smaller text */
+    color: #666; /* Gray text */
+}

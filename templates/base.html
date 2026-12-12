@@ -1,0 +1,38 @@
+<!-- Tell the browser this is a modern HTML5 document -->
+<!DOCTYPE html>
+<!-- Start the page and say its language is English -->
+<html lang="en">
+<!-- The head holds information about the page that isn't shown directly -->
+<head>
+    <!-- Use a standard character set so symbols display correctly -->
+    <meta charset="UTF-8">
+    <!-- Make the page scale properly on phones -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The tab title; child pages can replace this block with their own title -->
+    <title>{% block title %}AP Study Tool{% endblock %}</title>
+    <!-- Load our stylesheet; url_for builds the correct address to the file in the static folder -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<!-- The body holds everything visible on the page -->
+<body>
+    <!-- The top bar shown on every page -->
+    <header>
+        <!-- The site name, linking back to the home page -->
+        <a href="/" class="brand">AP Study Tool</a>
+    <!-- End of the top bar -->
+    </header>
+    <!-- The main area; each child page fills in this block with its own content -->
+    <main>
+        {% block content %}{% endblock %}
+    <!-- End of the main area -->
+    </main>
+    <!-- The footer shown on every page -->
+    <footer>
+        <!-- The honest warning about AI mistakes -->
+        Quizzes are written by an AI and can contain mistakes. Double-check answers against your textbook or class notes.
+    <!-- End of the footer -->
+    </footer>
+<!-- End of the body -->
+</body>
+<!-- End of the page -->
+</html>

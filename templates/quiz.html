@@ -1,58 +1,43 @@
-<!-- Tell the browser this is a modern HTML5 document -->
-<!DOCTYPE html>
-<!-- Start the page and say its language is English -->
-<html lang="en">
-<!-- The head holds information about the page that isn't shown directly -->
-<head>
-    <!-- Use a standard character set so symbols display correctly -->
-    <meta charset="UTF-8">
-    <!-- Make the page scale properly on phones -->
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- The text shown on the browser tab -->
-    <title>{{ exam }} Practice Quiz</title>
-</head>
-<!-- The body holds everything visible on the page -->
-<body>
-    <!-- The page heading, with the exam name filled in by Flask -->
+{# Use the shared page frame from base.html #}
+{% extends "base.html" %}
+{# Fill the title block with this page's tab title #}
+{% block title %}{{ exam }} Practice Quiz{% endblock %}
+{# Everything inside this block goes into the content area of base.html #}
+{% block content %}
+    {# The page heading, with the exam name filled in by Flask #}
     <h1>{{ exam }} Practice Quiz</h1>
 
-    <!-- The quiz form; when submitted it sends the answers to the /submit/<quiz_id> address -->
+    {# The quiz form; when submitted it sends the answers to the submit address for this quiz #}
     <form method="post" action="{{ url_for('submit', quiz_id=quiz_id) }}">
-        <!-- Jinja loop: repeat everything below once per question; loop.index0 counts 0, 1, 2... -->
+        {# Repeat everything below once per question; loop.index0 counts 0, 1, 2... #}
         {% for q in questions %}
-            <!-- Save this question's position in a variable, because the inner loop will have its own loop.index0 -->
+            {# Save this question's position in a variable, because the inner loop has its own loop.index0 #}
             {% set qi = loop.index0 %}
-            <!-- A box (fieldset) that groups one question with its choices -->
-            <fieldset style="margin-bottom: 1.5em;">
-                <!-- The question label; loop.index counts from 1 so it reads "Question 1" -->
-                <legend><strong>Question {{ loop.index }}</strong></legend>
-                <!-- The question text itself -->
+            {# A white card that groups one question with its choices #}
+            <div class="card">
+                {# The question number; loop.index counts from 1 #}
+                <strong>Question {{ loop.index }}</strong>
+                {# The question text #}
                 <p>{{ q.question }}</p>
-                <!-- Inner loop: repeat once for each of the 4 answer choices -->
+                {# Repeat once for each of the answer choices #}
                 {% for choice in q.choices %}
-                    <!-- A label wraps the radio button and its text so clicking the text selects it -->
-                    <label>
-                        <!-- A radio button; all buttons for one question share the name "q0", "q1", etc., so only one can be picked; the value is the choice's position -->
+                    {# A label wraps the radio button and its text so clicking the text selects it #}
+                    <label class="choice">
+                        {# A radio button; buttons for one question share the name "q0", "q1", etc., so only one can be picked; the value is the choice's position #}
                         <input type="radio" name="q{{ qi }}" value="{{ loop.index0 }}">
-                        <!-- The text of this answer choice -->
+                        {# The text of this answer choice #}
                         {{ choice }}
-                    <!-- End of the label -->
+                    {# End of the label #}
                     </label>
-                    <!-- A line break so each choice sits on its own line -->
-                    <br>
-                <!-- End of the inner loop over choices -->
+                {# End of the inner loop over choices #}
                 {% endfor %}
-            <!-- End of the box for this question -->
-            </fieldset>
-        <!-- End of the outer loop over questions -->
+            {# End of the card for this question #}
+            </div>
+        {# End of the outer loop over questions #}
         {% endfor %}
-        <!-- The submit button that sends all the answers -->
+        {# The submit button that sends all the answers #}
         <button type="submit">Submit Answers</button>
-    <!-- End of the form -->
+    {# End of the form #}
     </form>
-    <!-- A link back to the home page to make a new quiz -->
-    <p><a href="/">Make a new quiz</a></p>
-<!-- End of the body -->
-</body>
-<!-- End of the page -->
-</html>
+{# End of the content block #}
+{% endblock %}

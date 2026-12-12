@@ -8,7 +8,7 @@ MODEL_NAME = "llama3.1:8b"
 # How many questions we ask the AI to write for each quiz
 NUM_QUESTIONS = 5
 # The fewest verified questions we accept; below this we throw the quiz away and try again
-MIN_GOOD_QUESTIONS = 4
+MIN_GOOD_QUESTIONS = 3
 # How many times we try again if the model gives us broken output
 MAX_ATTEMPTS = 3
 
