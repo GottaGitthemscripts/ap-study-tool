@@ -8,8 +8,11 @@ Paste your class notes, pick an AP exam, and get a practice quiz. After you answ
 <!-- The first address is your screenshot saved in the repo; the second is your Google Drive link -->
 [![AP Study Tool demo](docs/demo-thumbnail.png)](https://drive.google.com/file/d/1aTSEtl_oyL5gTT4a_Xw_cULM3DSI5F06/view)
 
+<!-- A short description under the video link so viewers know what to expect -->
+Demo (0:40-1:55): paste notes, generate a quiz, see the grade and study plan.
+
 <!-- A plain text link underneath, in case the image doesn't load -->
-[Watch the 90-second demo](https://drive.google.com/file/d/1aTSEtl_oyL5gTT4a_Xw_cULM3DSI5F06/view)
+[Watch the demo](https://drive.google.com/file/d/1aTSEtl_oyL5gTT4a_Xw_cULM3DSI5F06/view)
 
 ## How it works
 
