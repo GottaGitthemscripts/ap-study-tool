@@ -1,6 +1,15 @@
+
+
 # AP Study Tool
 
 Paste your class notes, pick an AP exam, and get a practice quiz. After you answer, the app grades it, breaks your results down by topic, and writes a short study plan for your weak spots.
+
+<!-- A clickable image: the text in square brackets describes the image for screen readers -->
+<!-- The first address is your screenshot saved in the repo; the second is your Google Drive link -->
+[![AP Study Tool demo](docs/demo-thumbnail.png)](https://drive.google.com/file/d/1aTSEtl_oyL5gTT4a_Xw_cULM3DSI5F06/view)
+
+<!-- A plain text link underneath, in case the image doesn't load -->
+[Watch the 90-second demo](https://drive.google.com/file/d/1aTSEtl_oyL5gTT4a_Xw_cULM3DSI5F06/view)
 
 ## How it works
 
