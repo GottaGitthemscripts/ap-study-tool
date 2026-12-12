@@ -1,5 +1,7 @@
-# Import Flask plus helpers: render_template shows HTML files, request reads form data, jsonify turns data into JSON
-from flask import Flask, render_template, request, jsonify
+# Import uuid, which creates random unique IDs (we use one to label each quiz)
+import uuid
+# Import Flask plus helpers: render_template shows HTML, request reads form data, jsonify makes JSON, redirect/url_for send the browser to another page, abort stops with an error page
+from flask import Flask, render_template, request, jsonify, redirect, url_for, abort
 # Import our quiz function and its custom error from ai.py
 from ai import generate_quiz, QuizError
 
@@ -10,6 +12,9 @@ app = Flask(__name__)
 AP_EXAMS = ["AP US History", "AP Biology", "AP Psychology", "AP Chemistry"]
 # The most characters of notes we allow, which keeps requests small and fast
 MAX_NOTES_CHARS = 8000
+
+# A dictionary that remembers every quiz, using the quiz ID as the key (it resets when the server restarts)
+QUIZZES = {}
 
 
 # A helper function so we don't repeat the same render_template line several times
@@ -56,8 +61,47 @@ def generate():
     except QuizError as e:
         # Show the form again with the friendly error message
         return render_form(error=str(e))
-    # Temporarily show the raw quiz data in the browser; in Stage 6 we'll build a real quiz page
-    return jsonify(quiz.model_dump())
+
+    # Make a random unique ID for this quiz (uuid4().hex is a long random string of letters and numbers)
+    quiz_id = uuid.uuid4().hex
+    # Save the exam name and the full quiz (including correct answers) on the server under that ID
+    QUIZZES[quiz_id] = {"exam": exam, "quiz": quiz}
+    # Send the browser to the quiz page for this ID
+    return redirect(url_for("show_quiz", quiz_id=quiz_id))
+
+
+# A page for each quiz; <quiz_id> in the address becomes the quiz_id variable
+@app.route("/quiz/<quiz_id>")
+# Define the function that shows one quiz
+def show_quiz(quiz_id):
+    # Look up the saved quiz; .get returns None if the ID doesn't exist
+    entry = QUIZZES.get(quiz_id)
+    # If we have no quiz with that ID (wrong link, or the server restarted)...
+    if entry is None:
+        # ...show a "404 Not Found" error page
+        abort(404)
+    # Show quiz.html, passing the quiz ID, exam name, and the list of questions
+    return render_template("quiz.html", quiz_id=quiz_id, exam=entry["exam"], questions=entry["quiz"].questions)
+
+
+# Receive the student's answers; in Stage 7 this will grade them
+@app.route("/submit/<quiz_id>", methods=["POST"])
+# Define the function that runs when the quiz form is submitted
+def submit(quiz_id):
+    # Look up the saved quiz so we know how many questions to expect
+    entry = QUIZZES.get(quiz_id)
+    # If the quiz doesn't exist...
+    if entry is None:
+        # ...show a "404 Not Found" error page
+        abort(404)
+    # Start with an empty dictionary to collect the student's answers
+    answers = {}
+    # Loop over each question's position (0, 1, 2, ...)
+    for i in range(len(entry["quiz"].questions)):
+        # Read which choice was picked for this question (None if they skipped it)
+        answers[f"q{i}"] = request.form.get(f"q{i}")
+    # Temporarily show the raw answers; in Stage 7 we'll grade them instead
+    return jsonify(answers)
 
 
 # Only start the server when this file is run directly (not when imported)
