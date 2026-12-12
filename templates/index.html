@@ -1,0 +1,59 @@
+<!-- Tell the browser this is a modern HTML5 document -->
+<!DOCTYPE html>
+<!-- Start the page and say its language is English -->
+<html lang="en">
+<!-- The head holds information about the page that isn't shown directly -->
+<head>
+    <!-- Use a standard character set so symbols display correctly -->
+    <meta charset="UTF-8">
+    <!-- Make the page scale properly on phones -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The text shown on the browser tab -->
+    <title>AP Study Tool</title>
+</head>
+<!-- The body holds everything visible on the page -->
+<body>
+    <!-- The main page heading -->
+    <h1>AP Study Tool</h1>
+    <!-- A short line telling the user what to do -->
+    <p>Paste your notes and get a practice quiz!</p>
+
+    <!-- Jinja (Flask's template language) check: only show the next line if an error message was passed in -->
+    {% if error %}
+        <!-- Show the error message in red text -->
+        <p style="color: red;">{{ error }}</p>
+    <!-- End of the if check -->
+    {% endif %}
+
+    <!-- The form; method="post" and action="/generate" send the data to our generate() function -->
+    <form method="post" action="/generate">
+        <!-- A label that describes the dropdown below it -->
+        <label for="exam">AP Exam:</label>
+        <!-- The dropdown menu; name="exam" is the key our Python code reads -->
+        <select name="exam" id="exam">
+            <!-- Jinja loop: repeat the option line once for every exam in our Python list -->
+            {% for e in exams %}
+                <!-- One dropdown choice; its value and visible text are both the exam name -->
+                <option value="{{ e }}">{{ e }}</option>
+            <!-- End of the loop -->
+            {% endfor %}
+        <!-- End of the dropdown -->
+        </select>
+        <!-- A line break for spacing -->
+        <br><br>
+        <!-- A label that describes the notes box -->
+        <label for="notes">Your notes:</label>
+        <!-- A line break for spacing -->
+        <br>
+        <!-- The big text box; maxlength stops the browser from accepting more than our limit -->
+        <textarea name="notes" id="notes" rows="12" cols="70" maxlength="{{ max_chars }}"></textarea>
+        <!-- A line break for spacing -->
+        <br><br>
+        <!-- The submit button that sends the form -->
+        <button type="submit">Generate Quiz</button>
+    <!-- End of the form -->
+    </form>
+<!-- End of the body -->
+</body>
+<!-- End of the page -->
+</html>
