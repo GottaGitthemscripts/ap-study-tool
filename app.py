@@ -1,5 +1,7 @@
-# Import Flask plus two helpers: render_template shows HTML files, request lets us read submitted form data
-from flask import Flask, render_template, request
+# Import Flask plus helpers: render_template shows HTML files, request reads form data, jsonify turns data into JSON
+from flask import Flask, render_template, request, jsonify
+# Import our quiz function and its custom error from ai.py
+from ai import generate_quiz, QuizError
 
 # Create the app object; __name__ tells Flask where to find templates for this project
 app = Flask(__name__)
@@ -46,8 +48,16 @@ def generate():
         # Send the form back with an error telling the user the limit
         return render_form(error=f"Notes are too long. Please keep them under {MAX_NOTES_CHARS} characters.")
 
-    # Temporary placeholder; in Stage 5 this is where we call the AI instead
-    return f"Got {len(notes)} characters of notes for {exam}."
+    # Try to generate the quiz; "try" lets us catch problems instead of crashing
+    try:
+        # Ask the AI for a quiz based on the notes and exam
+        quiz = generate_quiz(notes, exam)
+    # If generate_quiz raised our custom error, handle it here
+    except QuizError as e:
+        # Show the form again with the friendly error message
+        return render_form(error=str(e))
+    # Temporarily show the raw quiz data in the browser; in Stage 6 we'll build a real quiz page
+    return jsonify(quiz.model_dump())
 
 
 # Only start the server when this file is run directly (not when imported)
