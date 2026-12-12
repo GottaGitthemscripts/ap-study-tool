@@ -1,0 +1,7 @@
+# Created by venv; see https://docs.python.org/3/library/venv.html
+# Ignore the virtual environment folder (it's huge and can be rebuilt from requirements.txt)
+venv/
+# Ignore the file that will hold your secret API key (never publish this!)
+.env
+# Ignore Python's auto-generated cache folders
+__pycache__/
