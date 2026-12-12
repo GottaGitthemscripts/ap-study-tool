@@ -1,9 +1,11 @@
 # Import uuid, which creates random unique IDs (we use one to label each quiz)
 import uuid
-# Import Flask plus helpers: render_template shows HTML, request reads form data, jsonify makes JSON, redirect/url_for send the browser to another page, abort stops with an error page
-from flask import Flask, render_template, request, jsonify, redirect, url_for, abort
-# Import our quiz function and its custom error from ai.py
-from ai import generate_quiz, QuizError
+# Import Flask plus helpers: render_template shows HTML, request reads form data, redirect/url_for send the browser to another page, abort stops with an error page
+from flask import Flask, render_template, request, redirect, url_for, abort
+# Import our quiz and feedback functions, plus the custom error, from ai.py
+from ai import generate_quiz, generate_feedback, QuizError
+# Import the grading function from grading.py
+from grading import grade_quiz
 
 # Create the app object; __name__ tells Flask where to find templates for this project
 app = Flask(__name__)
@@ -84,24 +86,26 @@ def show_quiz(quiz_id):
     return render_template("quiz.html", quiz_id=quiz_id, exam=entry["exam"], questions=entry["quiz"].questions)
 
 
-# Receive the student's answers; in Stage 7 this will grade them
+# Receive the student's answers and grade them
 @app.route("/submit/<quiz_id>", methods=["POST"])
 # Define the function that runs when the quiz form is submitted
 def submit(quiz_id):
-    # Look up the saved quiz so we know how many questions to expect
+    # Look up the saved quiz so we can compare against its correct answers
     entry = QUIZZES.get(quiz_id)
     # If the quiz doesn't exist...
     if entry is None:
         # ...show a "404 Not Found" error page
         abort(404)
-    # Start with an empty dictionary to collect the student's answers
-    answers = {}
-    # Loop over each question's position (0, 1, 2, ...)
-    for i in range(len(entry["quiz"].questions)):
-        # Read which choice was picked for this question (None if they skipped it)
-        answers[f"q{i}"] = request.form.get(f"q{i}")
-    # Temporarily show the raw answers; in Stage 7 we'll grade them instead
-    return jsonify(answers)
+    # Grade the quiz using the saved questions and the submitted form
+    grade = grade_quiz(entry["quiz"].questions, request.form)
+    # Start with no AI advice (it stays None if they got everything right or the AI fails)
+    feedback = None
+    # Only ask the AI for advice if the student actually missed something
+    if grade["missed"]:
+        # Ask the AI for a short study plan based on the missed questions
+        feedback = generate_feedback(entry["exam"], grade["missed"])
+    # Show the results page with the grade details and the optional AI advice
+    return render_template("results.html", exam=entry["exam"], grade=grade, feedback=feedback)
 
 
 # Only start the server when this file is run directly (not when imported)
